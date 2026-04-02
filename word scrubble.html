@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Record System</title>
+<style>
+    body {
+        font-family: Arial;
+        background: #f4f4f4;
+        padding: 20px;
+    }
+    h2 {
+        text-align: center;
+    }
+    .container {
+        max-width: 600px;
+        margin: auto;
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px gray;
+    }
+    input {
+        width: 100%;
+        padding: 10px;
+        margin: 5px 0;
+    }
+    button {
+        padding: 10px;
+        margin: 5px;
+        cursor: pointer;
+    }
+    table {
+        width: 100%;
+        margin-top: 20px;
+        border-collapse: collapse;
+    }
+    table, th, td {
+        border: 1px solid black;
+    }
+    th, td {
+        padding: 10px;
+        text-align: center;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Student Record Management</h2>
+
+    <input type="text" id="name" placeholder="Enter Name">
+    <input type="text" id="reg" placeholder="Enter Registration Number">
+    <input type="text" id="course" placeholder="Enter Course">
+
+    <button onclick="addStudent()">Add Student</button>
+    <button onclick="displayStudents()">Display All</button>
+    <button onclick="searchStudent()">Search</button>
+    <button onclick="deleteStudent()">Delete</button>
+
+    <table id="table">
+        <thead>
+            <tr>
+                <th>No.</th>
+                <th>Name</th>
+                <th>Reg No</th>
+                <th>Course</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<script>
+let students = JSON.parse(localStorage.getItem("students")) || [];
+
+// Save to storage
+function saveData() {
+    localStorage.setItem("students", JSON.stringify(students));
+}
+
+// Add Student (with duplicate check)
+function addStudent() {
+    let name = document.getElementById("name").value.trim();
+    let reg = document.getElementById("reg").value.trim();
+    let course = document.getElementById("course").value.trim();
+
+    if (!name || !reg || !course) {
+        alert("Please fill all fields");
+        return;
+    }
+
+    // Duplicate check
+    let exists = students.some(s => s.reg === reg);
+    if (exists) {
+        alert("Registration number already exists!");
+        return;
+    }
+
+    students.push({ name, reg, course });
+    saveData();
+    alert("Student added successfully!");
+
+    displayStudents();
+}
+
+// Display All
+function displayStudents() {
+    let tbody = document.querySelector("#table tbody");
+    tbody.innerHTML = "";
+
+    students.forEach((s, index) => {
+        let row = `<tr>
+            <td>${index + 1}</td>
+            <td>${s.name}</td>
+            <td>${s.reg}</td>
+            <td>${s.course}</td>
+        </tr>`;
+        tbody.innerHTML += row;
+    });
+}
+
+// Search Student
+function searchStudent() {
+    let reg = prompt("Enter Reg No to search:");
+
+    let student = students.find(s => s.reg === reg);
+
+    if (student) {
+        alert(Found:\n${student.name} | ${student.reg} | ${student.course});
+    } else {
+        alert("Student not found");
+    }
+}
+
+// Delete Student
+function deleteStudent() {
+    let reg = prompt("Enter Reg No to delete:");
+
+    let index = students.findIndex(s => s.reg === reg);
+
+    if (index !== -1) {
+        students.splice(index, 1);
+        saveData();
+        alert("Deleted successfully");
+        displayStudents();
+    } else {
+        alert("Student not found");
+    }
+}
+
+// Load data on start
+displayStudents();
+</script>
+
+</body>
+</html>

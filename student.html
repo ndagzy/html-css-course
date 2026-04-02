@@ -1,0 +1,71 @@
+const API = "http://localhost:3000";
+
+// Add Student
+function addStudent() {
+    let name = document.getElementById("name").value;
+    let reg = document.getElementById("reg").value;
+    let course = document.getElementById("course").value;
+
+    fetch(API + "/add", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ name, reg, course })
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert(data.message || data.error);
+        displayStudents();
+    });
+}
+
+// Display Students
+function displayStudents() {
+    fetch(API + "/students")
+    .then(res => res.json())
+    .then(data => {
+        let tbody = document.querySelector("#table tbody");
+        tbody.innerHTML = "";
+
+        data.forEach((s, i) => {
+            tbody.innerHTML += `
+            <tr>
+                <td>${i+1}</td>
+                <td>${s.name}</td>
+                <td>${s.reg_no}</td>
+                <td>${s.course}</td>
+            </tr>`;
+        });
+    });
+}
+
+// Search
+function searchStudent() {
+    let reg = prompt("Enter Reg No:");
+
+    fetch(API + "/search/" + reg)
+    .then(res => res.json())
+    .then(data => {
+        if (data.length > 0) {
+            let s = data[0];
+            alert(Found: ${s.name} | ${s.reg_no} | ${s.course});
+        } else {
+            alert("Not found");
+        }
+    });
+}
+
+// Delete
+function deleteStudent() {
+    let reg = prompt("Enter Reg No:");
+
+    fetch(API + "/delete/" + reg, {
+        method: "DELETE"
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert(data.message);
+        displayStudents();
+    });
+}
+
+displayStudents();

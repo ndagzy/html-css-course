@@ -1,0 +1,186 @@
+'<!DOCTYPE html>'
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Record System</title>
+<style>
+    body {
+        font-family: Arial;
+        background: #f4f4f4;
+        padding: 20px;
+    }
+    h2 {
+        text-align: center;
+    }
+    .container {
+        max-width: 600px;
+        margin: auto;
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px gray;
+    }
+    input {
+        width: 100%;
+        padding: 10px;
+        margin: 5px 0;
+        box-sizing: border-box;
+    }
+    button {
+        padding: 10px;
+        margin: 5px 5px 5px 0;
+        cursor: pointer;
+    }
+    table {
+        width: 100%;
+        margin-top: 20px;
+        border-collapse: collapse;
+    }
+    table, th, td {
+        border: 1px solid black;
+    }
+    th, td {
+        padding: 10px;
+        text-align: center;
+    }
+    #message {
+        margin-top: 10px;
+        color: green;
+        font-weight: bold;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Student Record Management</h2>
+
+    <input type="text" id="name" placeholder="Enter Name">
+    <input type="text" id="reg" placeholder="Enter Registration Number">
+    <input type="text" id="course" placeholder="Enter Course">
+    <button onclick="addStudent()">Add Student</button>
+    <div style="margin-top:10px;">
+        <input type="text" id="searchReg" placeholder="Enter Reg No to Search">
+        <button onclick="searchStudent()">Search</button>
+    </div>
+    <div style="margin-top:10px;">
+        <input type="text" id="deleteReg" placeholder="Enter Reg No to Delete">
+        <button onclick="deleteStudent()">Delete</button>
+    </div>
+
+    <div id="message"></div>
+
+    <button onclick="displayStudents()">Display All</button>
+
+    <table id="table">
+        <thead>
+            <tr>
+                <th>No.</th>
+                <th>Name</th>
+                <th>Reg No</th>
+                <th>Course</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<script>
+let students = JSON.parse(localStorage.getItem("students")) || [];
+
+function saveData() {
+    localStorage.setItem("students", JSON.stringify(students));
+}
+
+function showMessage(msg, color="green") {
+    let messageDiv = document.getElementById("message");
+    messageDiv.style.color = color;
+    messageDiv.textContent = msg;
+    setTimeout(() => { messageDiv.textContent = ""; }, 3000);
+}
+
+// Add Student
+function addStudent() {
+    let name = document.getElementById("name").value.trim();
+    let reg = document.getElementById("reg").value.trim();
+    let course = document.getElementById("course").value.trim();
+
+    if (!name || !reg || !course) {
+        showMessage("Please fill all fields", "red");
+        return;
+    }
+
+    if (students.some(s => s.reg === reg)) {
+        showMessage("Registration number already exists!", "red");
+        return;
+    }
+
+    students.push({ name, reg, course });
+    saveData();
+    showMessage("Student added successfully!");
+
+    // Clear input fields
+    document.getElementById("name").value = "";
+    document.getElementById("reg").value = "";
+    document.getElementById("course").value = "";
+
+    displayStudents();
+}
+
+// Display All
+function displayStudents() {
+    let tbody = document.querySelector("#table tbody");
+    tbody.innerHTML = "";
+
+    if (students.length === 0) {
+        tbody.innerHTML = "<tr><td colspan='4'>No records found</td></tr>";
+        return;
+    }
+
+    let rows = "";
+    students.forEach((s, index) => {
+        rows += `<tr>
+            <td>${index + 1}</td>
+            <td>${s.name}</td>
+            <td>${s.reg}</td>
+            <td>${s.course}</td>
+        </tr>`;
+    });
+    tbody.innerHTML = rows;
+}
+
+// Search Student
+function searchStudent() {
+    let reg = document.getElementById("searchReg").value.trim();
+    if (!reg) { showMessage("Enter Reg No to search", "red"); return; }
+
+    let student = students.find(s => s.reg === reg);
+    if (student) {
+        showMessage('Found: success');
+    } else {
+        showMessage("Student not found", "red");
+    }
+}
+
+// Delete Student
+function deleteStudent() {
+    let reg = document.getElementById("deleteReg").value.trim();
+    if (!reg) { showMessage("Enter Reg No to delete", "red"); return; }
+
+    let index = students.findIndex(s => s.reg === reg);
+    if (index !== -1) {
+        students.splice(index, 1);
+        saveData();
+        showMessage("Deleted successfully!");
+        displayStudents();
+    } else {
+        showMessage("Student not found", "red");
+    }
+}
+
+// Load data on start
+displayStudents();
+</script>
+
+</body>
+</html>
